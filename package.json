@@ -1,0 +1,49 @@
+{
+  "name": "@robot-admin/java-standards",
+  "version": "1.0.0",
+  "description": "Java 与 Maven 工程规范工具。支持暂存代码检查、提交说明、分支检查、规则诊断与流水线报告。",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "main": "lib/index.js",
+  "bin": {
+    "java-standards": "bin/java-standards.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ChenyCHENYU/java-standards.git"
+  },
+  "homepage": "https://github.com/ChenyCHENYU/java-standards#readme",
+  "bugs": {
+    "url": "https://github.com/ChenyCHENYU/java-standards/issues"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "assets/",
+    "files/",
+    "docs/",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "verify": "npm test && node scripts/verify-package.js",
+    "prepublishOnly": "npm run verify",
+    "test:maven": "node scripts/verify-package.js --maven"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "java",
+    "maven",
+    "checkstyle",
+    "pmd",
+    "spotless",
+    "git-hooks"
+  ]
+}

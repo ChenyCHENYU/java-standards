@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+for base in quality-tools .; do
+  cli="$base/node_modules/@robot-admin/java-standards/bin/java-standards.js"
+  if [ -f "$cli" ]; then
+    exec node "$cli" commit validate --file "$1"
+  fi
+done
+echo "缺少项目本地 Java Standards，请按锁文件恢复工具后重试。" >&2
+exit 2
