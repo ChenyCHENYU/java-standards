@@ -1,6 +1,6 @@
 {
   "name": "@robot-admin/java-standards",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Java 与 Maven 工程规范工具。支持暂存代码检查、提交说明、分支检查、规则诊断与流水线报告。",
   "license": "UNLICENSED",
   "type": "commonjs",

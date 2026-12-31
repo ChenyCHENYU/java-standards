@@ -63,7 +63,7 @@ test("配置接受模块登记并默认关闭分支检查，非法配置返回�
   assert.deepEqual(parseConfig(JSON.stringify(config)), {
     ok: true,
     errors: [],
-    config: { ...config, branchCheck: false },
+    config: { ...config, branchCheck: false, requireDetailSeparator: false },
   });
   for (const value of [
     "{",
@@ -81,6 +81,7 @@ test("配置接受模块登记并默认关闭分支检查，非法配置返回�
       "base",
     ].map((scopes) => JSON.stringify({ ...config, scopes })),
     JSON.stringify({ ...config, branchCheck: "false" }),
+    JSON.stringify({ ...config, requireDetailSeparator: "true" }),
   ])
     invalid(parseConfig(value));
   const root = project(t);
@@ -144,12 +145,33 @@ test("正确的类型和模块无需短横线，格式、未登记模块或空�
     "fix(base): ",
     "fix(base):\n正文",
     "fix(base): 修改",
+    "fix(base): service-add query",
+    "fix(base): 服务状态-修正查询 ",
     "fix(base): 内容\0",
     merge,
     "Merge branch 'dev' into 'sit'",
   ])
     invalid(validateMessage(root, header));
   invalid(validateFile(root, "missing.txt"), /文件/);
+});
+
+test("可选两段式检查只对显式启用的工程生效", (t) => {
+  const root = project(t);
+  fs.writeFileSync(
+    path.join(root, "quality-tools/java-standards.json"),
+    JSON.stringify({ ...config, requireDetailSeparator: true }),
+  );
+  for (const subject of ["订单-修复状态更新", "表-补录名称", "API v2-补充校验"])
+    assert.ok(validateMessage(root, "fix(base): " + subject).ok);
+  for (const subject of [
+    "修改查询条件",
+    "-修改查询",
+    "列表-",
+    "表--新增列",
+    "表 -修复列",
+    "表- 增加列",
+  ])
+    invalid(validateMessage(root, "fix(base): " + subject), /功能点-具体修改/);
 });
 
 test("单独核对分支时始终执行工号和模块登记检查", (t) => {
@@ -216,6 +238,8 @@ function replay(t, state) {
         before: base,
         dev: head,
         "origin/dev": head,
+        "refs/heads/dev": head,
+        "refs/remotes/origin/dev": head,
         HEAD: head,
         [source]: source,
         ...state.refs,
@@ -271,6 +295,8 @@ test("范围检查覆盖侧枝普通提交，拒绝伪造合并、重复父、�
   replay(t, state);
   const report = validateRange(root, "before..HEAD");
   assert.ok(report.ok);
+  assert.equal(report.mainline.status, "disabled");
+  assert.match(report.warnings[0], /未核对/);
   assert.equal(report.checked, 2);
   assert.deepEqual(report.commits[0].parents, [base, source]);
   for (const [parents, title] of [
@@ -301,7 +327,30 @@ test("启用分支检查后核对受保护分支第一父链，普通侧枝仍�
     log: record(head, [base, source], merge) + record(source, [base], ordinary),
   };
   replay(t, state);
-  assert.ok(validateRange(root, "before..origin/dev").ok);
+  const checked = validateRange(root, "before..origin/dev");
+  assert.ok(checked.ok);
+  assert.deepEqual(checked.mainline, {
+    status: "passed",
+    branch: "dev",
+    base,
+    head,
+  });
+  state.refs = {
+    [base]: base,
+    [head]: head,
+    "refs/heads/dev-123-base": head,
+    "dev~1": head,
+    "origin/dev": middle,
+  };
+  assert.equal(validateRange(root, "before..origin/dev").mainline.head, head);
+  const raw = validateRange(root, base + ".." + head);
+  invalid(raw, /分支引用/);
+  assert.equal(raw.mainline.status, "invalid-target");
+  invalid(validateRange(root, "before..dev~1"), /分支引用/);
+  assert.equal(
+    validateRange(root, "before..dev-123-base").mainline.status,
+    "not-applicable",
+  );
   state.log =
     record(head, [middle, source], merge) + record(middle, [base], ordinary);
   invalid(validateRange(root, "before..HEAD"), /第一父链/);

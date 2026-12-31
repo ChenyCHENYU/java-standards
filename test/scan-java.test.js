@@ -119,6 +119,28 @@ test("拒绝坏报告、错误版本、配置失效、没有实际检测到的�
   assert.throws(() => readFindings(root, new Map()), /版本/);
 });
 
+test("同一行的方法长度只提示一次，保留两条原始规则和实测行数", () => {
+  const at = { file: "Demo.java", line: 9, family: "method-length" };
+  const local = {
+    ...at, rule: "B10", tool: "local", severity: "error",
+    message: "方法 count() 共 81 行，超过 80 行硬上限",
+  };
+  const cs = {
+    ...at, rule: "MethodLength", tool: "checkstyle", severity: "warning",
+  };
+  for (const findings of [[cs, local], [local, cs]]) {
+    const advice = stagedAdvice({
+      scope: "staged", findings, groups: groupFindings(findings),
+    });
+    assert.deepEqual(advice.summary, { groups: 1, raw: 2, blockingGroups: 1 });
+    assert.match(advice.source[0].suggestion, /81 行.*80 行.*职责/);
+    assert.deepEqual(advice.source[0].sources.sort(), [
+      "checkstyle/MethodLength",
+      "local/B10",
+    ]);
+  }
+});
+
 test("修复建议归并同一位置的同类问题，同时保留原始来源和最高等级", () => {
   const hit = {
     file: "demo/Item.java",

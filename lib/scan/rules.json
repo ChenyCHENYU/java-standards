@@ -5,7 +5,7 @@
   "B4": {"severity": "error", "title": "未登记的 MyBatis 文本替换"},
   "B5": {"severity": "error", "title": "写用例缺少事务边界"},
   "B6": {"severity": "warn", "title": "业务子域目录文件过多"},
-  "B7": {"severity": "warn", "title": "查询中的隔离字段或范围参数需要复核"},
+  "B7": {"severity": "warn", "title": "契约声明的公司隔离或查询范围参数需要复核"},
   "B8": {"severity": "warn", "title": "业务层抛裸通用异常"},
   "B9": {"severity": "warn", "title": "类超过 500 行"},
   "B10": {"severity": "error", "title": "方法超过 80 行硬上限"},

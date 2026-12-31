@@ -15,6 +15,7 @@ const {
 const java = "src/main/java/demo/";
 const rootFile = java + "App.java";
 const mapperFile = "src/main/resources/mapper/ItemMapper.xml";
+const { javaMethods } = require("../lib/scan/java-source");
 
 function project(t, files = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "standards-scan-"));
@@ -42,13 +43,81 @@ class Cache {
   }
 }`;
 
+test("B10 按声明至结束行计数，四种访问形式的 79、80、81 行使用同一阈值", (t) => {
+  const { root, put } = project(t);
+  for (const modifier of ["public ", "protected ", "private ", ""]) {
+    for (const size of [79, 80, 81]) {
+      const lines = [
+        "package demo;",
+        "class App {",
+        '  @SuppressWarnings({"unused", "rawtypes"})',
+        "  " + modifier + "static <T extends Number>",
+        "  int total(",
+        "    final T input) throws IllegalArgumentException {",
+        "    int amount = input.intValue();",
+        '    String text = "} void fake() {";',
+        "    /* } void ignored() { */",
+        ...Array(size - 8).fill("    amount++;"),
+        "    return amount;",
+        "  }",
+        "}",
+      ];
+      put(rootFile, lines.join("\r\n"));
+      const report = validate(root);
+      assert.equal(report.coverage.scanComplete, true);
+      const issues = report.issues.filter((x) => x.rule === "B10");
+      assert.equal(issues.length, Number(size > 80));
+      const staged = [];
+      checkLocal(lines.join("\r\n"), rootFile, staged);
+      assert.deepEqual(
+        staged.filter((i) => i.rule === "B10"),
+        issues,
+      );
+      if (size > 80) {
+        assert.equal(issues[0].line, 4);
+        assert.match(issues[0].message, /total\(\) 共 81 行/);
+      }
+    }
+  }
+});
+
+test("声明识别跳过构造、控制块、匿名对象创建、字段和 Lambda，保留方法注解", () => {
+  const source = [
+    "class App {",
+    "  public App() {}",
+    "  App(int value) {}",
+    "  Runnable worker = () -> {};",
+    "  Object field = new Object() {};",
+    '  @Action(name="test", aliases={@Alias("one"), @Alias("two")})',
+    "  public void run(@Param(value={1, 2}) int x) {",
+    "    if (x > 0) { } else if (x < 0) { }",
+    "    for (int i = 0; i < x; i++) { }",
+    "    synchronized (this) { }",
+    "  }",
+    "  Object make() { return new Object() {}; }",
+    "  static class Nested { final int item() { return 1; } }",
+    "}",
+  ].join("\n");
+  const { methods } = javaMethods(source);
+  assert.deepEqual(
+    methods.map((m) => [m.name, m.visibility, m.line]),
+    [
+      ["run", "public", 7],
+      ["make", "package-private", 12],
+      ["item", "package-private", 13],
+    ],
+  );
+  assert.match(methods[0].annotations, /@Action/);
+  assert.match(methods[0].parameters, /@Param/);
+});
+
 test("五条文件级规则能逐项检出，并正确处理排除注解、注释和临界批量", () => {
   const issues = [];
   checkLocal(riskSource, "Cache.java", issues);
-  assert.deepEqual(localRules, ["B13", "B15", "B19", "B25", "B34"]);
+  assert.deepEqual(localRules, ["B10", "B13", "B15", "B19", "B25", "B34"]);
   assert.deepEqual(
     issues.map((item) => item.rule),
-    localRules,
+    localRules.filter((r) => r !== "B10"),
   );
   assert.equal(issues.find((item) => item.rule === "B19").severity, "warn");
   const clean = riskSource
@@ -93,6 +162,52 @@ test("全量扫描返回真实文件清单和规则结果，重复扫描不会�
     ),
   );
   assert.equal(fs.readFileSync(path.join(root, rootFile), "utf8"), riskSource);
+});
+
+test("修复快照保留在磁盘但不再重复参与扫描，当前工程问题仍须阻断", (t) => {
+  const dir =
+    "quality-reports/repair/snapshots/FP-1f458902-3f0e-4354-8834-bd17a3e8e0aa";
+  const file = java + "HealthController.java";
+  const broken =
+    '@EnableGlobalMethodSecurity(prePostEnabled = true) class HealthController { @Operation @GetMapping("/health") public void read() {} }';
+  const fixed = broken.replace(
+    "@GetMapping",
+    '@PreAuthorize("reader") @GetMapping',
+  );
+  const { root, put } = project(t, { [file]: broken });
+  assert.equal(validate(root).stats.byRule.B1, 1);
+  put(dir + "/" + file, broken);
+  put(dir + "/pom.xml", "invalid");
+  put(file, fixed);
+  const report = validate(root);
+  assert.equal(report.ok, true);
+  assert.deepEqual(report.execution.checkedFiles, [file]);
+  assert.deepEqual(report.execution.scan.excludedRepairSnapshots, [dir]);
+  assert.equal(fs.readFileSync(path.join(root, dir, file), "utf8"), broken);
+  put(file, broken);
+  assert.equal(validate(root).stats.byRule.B1, 1);
+  for (const name of [
+    "feature/" + dir,
+    dir + "-other",
+    "quality-reports/repair/snapshots/FP-abc",
+  ]) {
+    put(name + "/" + file, broken);
+    assert.ok(
+      validate(root).issues.some(
+        (x) => x.file === name + "/" + file && x.rule === "B1",
+      ),
+    );
+  }
+});
+
+test("只有历史快照时不能算业务源码扫描通过", (t) => {
+  const dir =
+    "quality-reports/repair/snapshots/FP-1f458902-3f0e-4354-8834-bd17a3e8e0aa";
+  const { root } = project(t, { [dir + "/" + rootFile]: "class App {}" });
+  const report = validate(root);
+  assert.equal(report.ok, false);
+  assert.equal(report.coverage.scanComplete, false);
+  assert.equal(report.execution.scan.javaFiles, 0);
 });
 
 test("完整项目中的 34 条规则都有可触发的违规样例", (t) => {
