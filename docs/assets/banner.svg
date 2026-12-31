@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="390" viewBox="0 0 1280 390" role="img" aria-labelledby="title description">
+<title id="title">Robot Java Standards</title>
+<desc id="description">Java and Maven checks for staged files, commit messages and project rules.</desc>
+<defs>
+  <linearGradient id="tile" x1="5" y1="0" x2="120" y2="128" gradientUnits="userSpaceOnUse"><stop stop-color="#FFAC78" stop-opacity=".8"/><stop offset="1" stop-color="#3F2434"/></linearGradient>
+  <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="390" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#101721"/><stop offset="1" stop-color="#352332"/>
+  </linearGradient>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+    <path d="M32 0H0V32" fill="none" stroke="#FFAC78" stroke-opacity=".046"/>
+  </pattern>
+  <clipPath id="edge"><rect width="1280" height="390" rx="24"/></clipPath>
+</defs>
+<g clip-path="url(#edge)">
+<rect width="1280" height="390" fill="url(#bg)"/><rect width="1280" height="390" fill="url(#grid)"/>
+<g transform="translate(60 99) scale(1.05)">
+<rect x="2" y="2" width="124" height="124" rx="30" fill="url(#tile)"/>
+<rect x="2.5" y="2.5" width="123" height="123" rx="29.5" fill="none" stroke="#FFF" stroke-opacity=".2"/>
+<path d="M35 99V35H69C86 35 96 44 96 60C96 72 90 80 81 83L99 99H78L61 85H51V99H35ZM51 51V69H68C75 69 79 66 79 60C79 54 75 51 68 51H51Z" fill="#F9FAFF"/>
+<path d="M66 34V28" stroke="#F9FAFF" stroke-width="4" stroke-linecap="round"/>
+<circle cx="66" cy="23" r="4" fill="#FFAC78"/>
+<rect x="55" y="56" width="5" height="7" rx="2.5" fill="#FFAC78"/>
+<rect x="67" y="56" width="5" height="7" rx="2.5" fill="#FFAC78"/>
+<rect x="91" y="91" width="35" height="35" rx="10" fill="#FFAC78" stroke="#3F2434" stroke-width="3"/>
+<g transform="translate(97 97)" fill="none" stroke="#3F2434" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 9h15v5a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5Zm15 1h1.8a3 3 0 1 1 0 6H17M2 22h16M6 6c-2-2 2-2 0-5M11 6c-2-2 2-2 0-5"/>
+</g>
+</g>
+<g font-family="Helvetica Neue,Arial,sans-serif">
+  <text x="64" y="58" fill="#FFAC78" font-size="13" font-weight="600" letter-spacing="2.2">ROBOT ECOSYSTEM / TOOLING</text>
+  <text x="222" y="143" fill="#F5F8FF" font-size="52" font-weight="700" letter-spacing="-1.5">Robot Java Standards</text>
+  <text x="225" y="187" fill="#D1D7E5" font-size="20">Check Java changes before every commit.</text>
+  <text x="225" y="229" fill="#FFAC78" font-family="Menlo,Consolas,monospace" font-size="17">@robot-admin/java-standards</text>
+  <path d="M64 306H1216" stroke="#BFC8DC" stroke-opacity=".23"/>
+  <g font-size="14" font-weight="600" letter-spacing="1.45">
+    <text x="64" y="350" fill="#FFAC78">GIT HOOKS</text>
+    <text x="425" y="350" fill="#D1D7E5">MAVEN CHECKS</text>
+    <text x="814" y="350" fill="#D1D7E5">PROJECT SCAN</text>
+  </g>
+</g>
+<g transform="translate(935 75)" fill="none" stroke="#FFAC78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="0" y="0" width="244" height="168" rx="15" fill="#2C2431"/>
+  <path d="M0 34H244" stroke-opacity=".6"/>
+  <g fill="#FFAC78" stroke="none">
+    <circle cx="21" cy="17" r="3.5"/><circle cx="34" cy="17" r="3.5" opacity=".7"/><circle cx="47" cy="17" r="3.5" opacity=".4"/>
+  </g>
+  <path d="M48 65c-12 0-12 6-12 17v9c0 7-4 11-11 11 7 0 11 4 11 11v9c0 11 0 17 12 17M195 65c12 0 12 6 12 17v9c0 7 4 11 11 11-7 0-11 4-11 11v9" stroke-width="3"/>
+  <g stroke-width="5">
+    <path d="M70 72h32m12 0h53M91 92h38m11 0h27M91 112h63M70 132h28" stroke-opacity=".35"/>
+    <path d="M70 72h32M140 92h27M70 132h28"/>
+  </g>
+  <circle cx="223" cy="157" r="38" stroke="#8CE4C7" fill="#203637" stroke-width="2.6"/>
+  <path d="m205 157 12 12 24-26" stroke="#8CE4C7" stroke-width="6"/>
+</g>
+</g></svg>

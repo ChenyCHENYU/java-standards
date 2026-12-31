@@ -10,7 +10,8 @@
 {
   "schemaVersion": 1,
   "scopes": ["base"],
-  "branchCheck": false
+  "branchCheck": false,
+  "requireDetailSeparator": false
 }
 ```
 
@@ -30,6 +31,8 @@ java-standards commit validate --file ./message.txt
 | `type`    | 选择 `feat`、`fix`、`perf`、`refactor`、`docs`、`test`、`style`、`build`、`ci`、`chore` 或 `revert`                 |
 | `scope`   | 填写 `scopes` 中已登记的模块名                                                                                      |
 | `message` | 用中文写清功能和改动。可写“修复分页切换后选中行错位”或“分页选择-修复切页后选中行错位”。空说明和只写“修改”都会被拦截 |
+
+1.0.1 检查说明中含汉字且首尾没有多余空白。只写“修改”或全英文说明会被拦截。是否准确说明改动由评审人核对。`requireDetailSeparator` 默认为 `false`，可同时使用自然句和“功能点-具体修改”。设为 `true` 时，首个短横线前后都要有内容，不能紧邻空格。启用前用相同的样例核对前端、后端及 Gate 的生效配置。
 
 `--message` 用于预检普通标题。`commit-msg` 钩子使用 `--file`，读取 Git 传入的消息文件，同时核对当前是否正在合并。只输入合并标题无法通过检查。
 
@@ -62,4 +65,5 @@ java-standards commit check --range HEAD~1..HEAD
 
 - 提交前，钩子核对当前分支、`HEAD` 和 `MERGE_HEAD`。有本地 `origin/目标分支` 记录时，受保护分支的第一父必须与它一致。第二父优先核对 `origin/源分支`，缺少该记录时核对本地源分支。
 - 检查历史时，工具读取各提交的标题及实际父提交。`branchCheck` 开启且范围终点为受保护分支名或检出该分支的 `HEAD` 时，工具还沿第一父链核对新增记录，拦截其中夹入的普通提交。此时起点应为合入前的目标提交。CI 使用分离头指针时，请直接指定目标分支引用，例如 `<合入前提交号>..origin/dev`。
+- 1.0.1 的范围报告返回 `mainline.base`、`mainline.head` 和 `mainline.status`。未启用分支检查为 `disabled`，个人分支为 `not-applicable`，均未验证受保护分支。启用后终点仅给提交号或相对版本时为 `invalid-target`，受保护分支空范围或第一父链不合规为 `failed`。只有 `passed` 且报告整体 `ok` 为真、目标和提交号一致时，才能判定当前范围内的第一父链检查通过。无法读取 Git 记录时报告失败，缺失状态不得当作成功。
 - 本地检查不会拉取远端、提交或推送。远端最新状态、审批人、获批源和目标提交号、合并内容及分支保护权限需在受控流程中另行复核。历史分支可能已前移或删除，仅凭合并标题和两个父提交无法证明当时的审批状态。
